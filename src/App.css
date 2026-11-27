@@ -288,7 +288,21 @@ body {
   border-radius: 14px;
   border: 1px solid var(--border);
   font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
 }
+/* Prices pop through size + weight, never red (red = danger elsewhere).
+   color: inherit keeps dark-on-light even in dark theme — pill backgrounds
+   are fixed light tints. */
+.pill-value {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: -0.01em;
+}
+.pill-label { font-weight: 500; opacity: 0.75; }
 .pill.current { background: #e8f5e8; color: #2d5a2d; border-color: #2ad736; }
 .pill.session { background: #f0f8ff; color: #1a4aa0; border-color: #4a90e2; }
 .pill.tokens { background: #fdf0ff; color: #8b2a8b; border-color: #d72ac4; }

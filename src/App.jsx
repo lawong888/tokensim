@@ -342,18 +342,23 @@ function App() {
                 visible on every Ask LLM. */}
             <div className="billing-pills mid">
               <span className="pill current" title={t('bill.currentTip')}>
-                {t('bill.current')} ${lastRequestCost.toFixed(6)}
+                <span className="pill-label">{t('bill.current')}</span>
+                <span className="pill-value">${lastRequestCost.toFixed(6)}</span>
               </span>
               <span className="pill session" title={t('bill.sessionTip')}>
-                {t('bill.session')} ${sessionTotalCost.toFixed(6)} · {requestCount} {t('bill.req')}
+                <span className="pill-label">{t('bill.session')}</span>
+                <span className="pill-value">${sessionTotalCost.toFixed(6)}</span>
+                <span className="pill-label">· {requestCount} {t('bill.req')}</span>
               </span>
               {cachingEnabled && (
                 <span className="pill saved" title={t('bill.savedTip')}>
-                  {t('bill.saved')} ${sessionCacheSaved.toFixed(6)}
+                  <span className="pill-label">{t('bill.saved')}</span>
+                  <span className="pill-value">${sessionCacheSaved.toFixed(6)}</span>
                 </span>
               )}
               <span className="pill tokens" title={t('bill.tokensTip')}>
-                {totalTokensGenerated.toLocaleString()} {t('bill.tok')}
+                <span className="pill-value">{totalTokensGenerated.toLocaleString()}</span>
+                <span className="pill-label">{t('bill.tok')}</span>
               </span>
             </div>
 
