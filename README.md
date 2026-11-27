@@ -71,6 +71,14 @@ To build for production:
 npm run build
 ```
 
+### Tests
+
+Data and logic checks (string parity, current Chinese terms, teaching content, currency maths, card placement) run on Node's built-in test runner — no extra dependencies:
+
+```bash
+npm test
+```
+
 The built files will be in the `dist/` directory, ready for deployment to any static web hosting service.
 
 ## How It Works
