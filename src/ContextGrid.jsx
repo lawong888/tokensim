@@ -28,15 +28,22 @@ function buildCells(breakdown, total) {
   return cells
 }
 
-export default function ContextGrid({ breakdown, total, isSendingRequest }) {
+export default function ContextGrid({ breakdown, total, isSendingRequest, onSelect }) {
   const { t } = useT()
   const cells = buildCells(breakdown, total)
+
+  // One delegated handler for all cells: each cell carries its category key.
+  const handleClick = (e) => {
+    const key = e.target.dataset?.catKey
+    if (key && onSelect) onSelect(key, e.target.getBoundingClientRect())
+  }
 
   return (
     <div
       className={`context-grid ${isSendingRequest ? 'sending' : ''}`}
       role="img"
       aria-label={t('grid.aria')}
+      onClick={handleClick}
     >
       {cells.map((key, i) => {
         const cat = CATEGORY_BY_KEY[key]
@@ -52,7 +59,7 @@ export default function ContextGrid({ breakdown, total, isSendingRequest }) {
             key={i}
             className={cls}
             style={themed ? undefined : { background: cat.color }}
-            title={`${cat.glyph} ${t('cat.' + key)}`}
+            data-cat-key={key}
           />
         )
       })}

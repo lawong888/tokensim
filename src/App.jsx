@@ -17,6 +17,7 @@ import ContextGrid from './ContextGrid'
 import ContextBreakdown from './ContextBreakdown'
 import ContextConfigPanel from './ContextConfigPanel'
 import { ContextRotBadge, ContextRotToast } from './ContextRot'
+import CategoryCard from './CategoryCard'
 import {
   computeBreakdown,
   computeRequestCost,
@@ -72,6 +73,10 @@ function App() {
   const [muted, setMuted] = useState(false)
   const [lang, setLang] = useState('en')
   const t = useMemo(() => makeT(lang), [lang])
+  // Which category's info card is open: { key, anchor: DOMRect } | null.
+  const [openCat, setOpenCat] = useState(null)
+  const selectCategory = useCallback((key, anchor) => setOpenCat({ key, anchor }), [])
+  const closeCategory = useCallback(() => setOpenCat(null), [])
   // Display currency. Prices stay stored in USD; ¥ is a display conversion.
   const [currency, setCurrency] = useState(() => loadCurrency() ?? 'USD')
   const [fx, setFx] = useState(
@@ -226,6 +231,7 @@ function App() {
   // size, prices, an empty conversation, and all counters/rot state.
   const resetSimulation = () => {
     setAutoAsk(false)
+    setOpenCat(null)
     setConfig(realisticProfile())
     setContextSize(INITIAL_CONTEXT_SIZE)
     setInputTokenPrice(INITIAL_INPUT_PRICE)
@@ -389,8 +395,13 @@ function App() {
           {/* RIGHT: the /context view */}
           <div className="context-view">
             <div className="context-top">
-              <ContextGrid breakdown={breakdown} total={contextSize} isSendingRequest={isSendingRequest} />
-              <ContextBreakdown breakdown={breakdown} total={contextSize} />
+              <ContextGrid
+                breakdown={breakdown}
+                total={contextSize}
+                isSendingRequest={isSendingRequest}
+                onSelect={selectCategory}
+              />
+              <ContextBreakdown breakdown={breakdown} total={contextSize} onSelect={selectCategory} />
             </div>
 
             {/* Cost impact sits between the window and the conversation so it's
@@ -529,6 +540,12 @@ function App() {
         </div>
 
         <ContextRotToast toast={toast} />
+        <CategoryCard
+          catKey={openCat?.key ?? null}
+          anchor={openCat?.anchor}
+          breakdown={breakdown}
+          onClose={closeCategory}
+        />
       </div>
     </LangContext.Provider>
   )

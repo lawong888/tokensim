@@ -97,7 +97,7 @@ export const STRINGS = {
 
     'card.whatIs': 'What is it?',
     'card.example': 'Example',
-    'card.why': 'Why it matters',
+    'card.why': 'Why it matters:',
     'card.close': 'Close',
     'card.hint': 'Click any category to see what it is',
     'card.freeLive': '{tokens} tokens free — room for about {turns} more turns before auto-compact.',
@@ -195,7 +195,7 @@ export const STRINGS = {
 
     'card.whatIs': '这是什么？',
     'card.example': '示例',
-    'card.why': '为什么重要',
+    'card.why': '为什么重要：',
     'card.close': '关闭',
     'card.hint': '点击任意类别了解它是什么',
     'card.freeLive': '剩余 {tokens} 个词元 —— 在自动压缩前大约还能进行 {turns} 轮对话。',

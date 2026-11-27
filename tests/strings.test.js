@@ -35,3 +35,8 @@ test('a single request is singular', () => {
   assert.equal(STRINGS.en['bill.reqOne'], 'request')
   assert.equal(STRINGS.zh['bill.reqOne'], '次请求')
 })
+
+test('card label punctuation follows each language', () => {
+  assert.equal(STRINGS.en['card.why'], 'Why it matters:')
+  assert.equal(STRINGS.zh['card.why'], '为什么重要：')
+})
