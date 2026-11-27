@@ -94,6 +94,14 @@ export const STRINGS = {
     'toast.compacted': 'Auto-compacted {count} turns → summary (≈{tokens} freed)',
 
     'grid.aria': 'Context window composition',
+
+    'card.whatIs': 'What is it?',
+    'card.example': 'Example',
+    'card.why': 'Why it matters',
+    'card.close': 'Close',
+    'card.hint': 'Click any category to see what it is',
+    'card.freeLive': '{tokens} tokens free — room for about {turns} more turns before auto-compact.',
+    'card.bufferLive': '{tokens} tokens held back so there is room to summarize when the window fills.',
     'lang.switch': '中文',
   },
 
@@ -184,6 +192,14 @@ export const STRINGS = {
     'toast.compacted': '自动压缩 {count} 轮 → 摘要（约释放 {tokens}）',
 
     'grid.aria': '上下文窗口构成',
+
+    'card.whatIs': '这是什么？',
+    'card.example': '示例',
+    'card.why': '为什么重要',
+    'card.close': '关闭',
+    'card.hint': '点击任意类别了解它是什么',
+    'card.freeLive': '剩余 {tokens} 个词元 —— 在自动压缩前大约还能进行 {turns} 轮对话。',
+    'card.bufferLive': '预留 {tokens} 个词元，以便窗口填满时有空间进行摘要。',
     'lang.switch': 'English',
   },
 }
