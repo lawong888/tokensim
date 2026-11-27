@@ -10,6 +10,8 @@ A visual simulator that demonstrates how a modern coding agent's context window 
 - **Interactive configuration**: Add/remove MCP servers, toggle skills and custom agents, and adjust system-prompt/memory/buffer size — the visuals update live.
 - **Autocompact & Context Rot**: An **Auto-Compact** toggle (default on) summarizes the oldest turns into a small 🗜 summary brick when the message budget is exceeded; turning it off hard-drops those turns instead. Either way a color-coded "Context Rot" warning (badge + toast + audio beep) accrues — summarizing degrades slower than dropping, but still degrades.
 - **Real-time Billing**: Accurate per-request pricing — the full resent context is billed as input and only each turn's newly generated tokens as output, so cost growth over a conversation is realistic. Optional **prompt caching** bills the stable overhead prefix at 1.25× on first write then 0.1× on reads, with a live "cache saved" readout.
+- **Category info cards**: Click any grid tile or Context Usage row to open a card with two tabs — **What is it?** (plain-language definition + why it matters) and **Example** (a realistic sample: a system prompt, a tool's JSON schema, a CLAUDE.md, a conversation turn…). Live numbers (token count, "turns left before auto-compact") update while the card stays open. English and Chinese.
+- **RMB pricing**: A `$ → ¥` toggle shows costs and model prices in Chinese yuan, using the European Central Bank's daily USD→CNY rate (via Frankfurter, cached 24h, falls back to 6.66 offline; the rate is editable). Prices stay stored in USD.
 - **Compact dashboard**: A fit-to-viewport layout (config panel · grid + breakdown · billing/controls strip) designed to show everything without page scrolling.
 
 ### 🎨 Context Categories
@@ -143,6 +145,7 @@ All settings can be adjusted through the UI:
 
 - Model dropdown (Claude Sonnet 5 / Opus 4.8 / Haiku 4.5, OpenAI Codex GPT-5.5, Zhipu GLM-4.6) — selecting sets per-1M price + context window; add/save/remove/reset custom models (persisted in the browser)
 - Light / dark theme toggle (🌙/☀️, persisted)
+- `$ → ¥` currency toggle with live/editable exchange rate (persisted); defaults to ¥ the first time you switch to 中文
 - Price unit toggle (per 1M tokens ↔ per token)
 - Context window size dropdown (8K, 32K, 128K, 200K, 400K, 500K, 1M tokens)
 - Interactive context configuration panel (MCP servers, skills, agents, memory, system prompt, autocompact buffer)
