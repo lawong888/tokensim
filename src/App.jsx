@@ -1,6 +1,17 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { LangContext, makeT } from './i18n'
 import { loadModels, saveModels, newModelId, cloneDefaults } from './models'
+import {
+  CURRENCY_SYMBOL,
+  FALLBACK_USD_CNY,
+  fetchUsdCny,
+  formatMoney,
+  isFxStale,
+  loadCurrency,
+  loadFx,
+  saveCurrency,
+  saveFx,
+} from './currency.js'
 import TokenPlate from './TokenPlate'
 import ContextGrid from './ContextGrid'
 import ContextBreakdown from './ContextBreakdown'
@@ -61,6 +72,11 @@ function App() {
   const [muted, setMuted] = useState(false)
   const [lang, setLang] = useState('en')
   const t = useMemo(() => makeT(lang), [lang])
+  // Display currency. Prices stay stored in USD; ¥ is a display conversion.
+  const [currency, setCurrency] = useState(() => loadCurrency() ?? 'USD')
+  const [fx, setFx] = useState(
+    () => loadFx() ?? { rate: FALLBACK_USD_CNY, date: null, source: 'fallback', fetchedAt: 0 },
+  )
 
   // Refs let the async ask/auto flow read the latest values without
   // recreating the (stable) askLLM callback and resetting the interval.
@@ -253,6 +269,36 @@ function App() {
   }, [theme])
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
 
+  // ── Currency + exchange rate ──────────────────────────────────────────
+  const refreshFx = useCallback(() => {
+    fetchUsdCny()
+      .then((next) => { setFx(next); saveFx(next) })
+      .catch(() => { /* keep the cached or fallback rate */ })
+  }, [])
+  // Fetch at most once per 24h; a manual rate is never overwritten automatically.
+  useEffect(() => {
+    if (fx.source !== 'manual' && isFxStale(fx, Date.now())) refreshFx()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const toggleCurrency = () => {
+    const next = currency === 'USD' ? 'CNY' : 'USD'
+    setCurrency(next)
+    saveCurrency(next) // only an explicit toggle is remembered
+  }
+  const setManualRate = (rate) => {
+    if (!(rate > 0)) return
+    const next = { rate, date: null, source: 'manual', fetchedAt: Date.now() }
+    setFx(next)
+    saveFx(next)
+  }
+  // Until the user picks a currency, it follows the language (中文 → ¥).
+  const toggleLang = () => {
+    const nextLang = lang === 'en' ? 'zh' : 'en'
+    setLang(nextLang)
+    if (loadCurrency() === null) setCurrency(nextLang === 'zh' ? 'CNY' : 'USD')
+  }
+  const money = (usd) => formatMoney(usd, currency, fx.rate)
+
   // Selecting a model sets its price + context window; overhead config stays.
   const applyModel = (id) => {
     const m = models.find((x) => x.id === id)
@@ -308,11 +354,20 @@ function App() {
     applyModelObj(next.find((x) => x.id === INITIAL_MODEL_ID) || next[0])
   }
 
-  // Prices are stored per-token but shown per-1M by default (how they're quoted).
-  const toDisplayPrice = (perToken) => (priceUnit === 'per1m' ? +(perToken * 1e6).toFixed(4) : perToken)
-  const fromDisplayPrice = (shown) => (priceUnit === 'per1m' ? shown / 1e6 : shown)
+  // Prices are stored per-token in USD but shown per-1M by default (how
+  // they're quoted), optionally converted to ¥. fromDisplayPrice is the exact
+  // inverse, so editing a ¥ price stores the equivalent USD.
+  const displayRate = currency === 'CNY' ? fx.rate : 1
+  const toDisplayPrice = (perToken) =>
+    priceUnit === 'per1m' ? +(perToken * 1e6 * displayRate).toFixed(4) : perToken * displayRate
+  const fromDisplayPrice = (shown) => (priceUnit === 'per1m' ? shown / 1e6 : shown) / displayRate
   const priceStep = priceUnit === 'per1m' ? 0.01 : 0.000001
-  const priceUnitLabel = priceUnit === 'per1m' ? '/1M' : '/tok'
+  const priceUnitLabel = t(priceUnit === 'per1m' ? 'unit.per1m' : 'unit.perToken')
+  const sym = CURRENCY_SYMBOL[currency]
+  const fxNote =
+    fx.source === 'manual' ? t('fx.manual')
+    : fx.source === 'fallback' ? t('fx.fallback')
+    : t('fx.asOf', { date: fx.date })
 
   const breakdown = computeBreakdown(config, messages, contextSize)
 
@@ -343,17 +398,17 @@ function App() {
             <div className="billing-pills mid">
               <span className="pill current" title={t('bill.currentTip')}>
                 <span className="pill-label">{t('bill.current')}</span>
-                <span className="pill-value">${lastRequestCost.toFixed(6)}</span>
+                <span className="pill-value">{money(lastRequestCost)}</span>
               </span>
               <span className="pill session" title={t('bill.sessionTip')}>
                 <span className="pill-label">{t('bill.session')}</span>
-                <span className="pill-value">${sessionTotalCost.toFixed(6)}</span>
-                <span className="pill-label">· {requestCount} {t('bill.req')}</span>
+                <span className="pill-value">{money(sessionTotalCost)}</span>
+                <span className="pill-label">· {requestCount} {t(requestCount === 1 ? 'bill.reqOne' : 'bill.req')}</span>
               </span>
               {cachingEnabled && (
                 <span className="pill saved" title={t('bill.savedTip')}>
                   <span className="pill-label">{t('bill.saved')}</span>
-                  <span className="pill-value">${sessionCacheSaved.toFixed(6)}</span>
+                  <span className="pill-value">{money(sessionCacheSaved)}</span>
                 </span>
               )}
               <span className="pill tokens" title={t('bill.tokensTip')}>
@@ -390,7 +445,7 @@ function App() {
               </select>
             </label>
             <label className="ctl">
-              {t('ctl.inPrice')}
+              {t('ctl.inPrice', { sym })}
               <input
                 type="number"
                 step={priceStep}
@@ -401,7 +456,7 @@ function App() {
               />
             </label>
             <label className="ctl">
-              {t('ctl.outPrice')}
+              {t('ctl.outPrice', { sym })}
               <input
                 type="number"
                 step={priceStep}
@@ -418,6 +473,25 @@ function App() {
             >
               {priceUnitLabel}
             </button>
+            <button className="currency-btn" onClick={toggleCurrency} title={t('ctl.currencyTip')}>
+              {currency === 'USD' ? '$ → ¥' : '¥ → $'}
+            </button>
+            {currency === 'CNY' && (
+              <span className="ctl fx-ctl">
+                {t('fx.label')}
+                <input
+                  type="number"
+                  step="0.0001"
+                  min="0"
+                  value={fx.rate}
+                  onChange={(e) => setManualRate(Number(e.target.value))}
+                  className="price-input fx-input"
+                  title={t('fx.rateTip')}
+                />
+                <span className="fx-note">{fxNote}</span>
+                <button className="icon-btn" onClick={refreshFx} title={t('fx.refreshTip')}>↻</button>
+              </span>
+            )}
             <button className="btn-ask" onClick={askLLM} disabled={autoAsk}>{t('ctl.ask')}</button>
             <label className="ctl auto-toggle">
               <input type="checkbox" checked={autoAsk} onChange={(e) => setAutoAsk(e.target.checked)} />
@@ -446,7 +520,7 @@ function App() {
             </button>
             <button
               className="lang-btn"
-              onClick={() => setLang((l) => (l === 'en' ? 'zh' : 'en'))}
+              onClick={toggleLang}
               title="Language / 语言"
             >
               🌐 {t('lang.switch')}

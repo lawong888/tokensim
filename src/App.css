@@ -328,6 +328,10 @@ body {
 .btn-reset { background: #ef4444; border-color: #dc2626; color: #fff; font-weight: 600; }
 .btn-reset:hover { background: #dc2626; }
 .unit-btn { font-weight: 600; min-width: 46px; }
+.currency-btn { font-weight: 700; min-width: 56px; }
+.fx-ctl { gap: 4px; }
+.fx-input { width: 76px; }
+.fx-note { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
 .icon-btn { padding: 4px 8px; font-weight: 700; line-height: 1; }
 .mute-btn { padding: 5px 9px; font-size: 0.9rem; line-height: 1; }
 .mute-btn.muted { opacity: 0.55; }

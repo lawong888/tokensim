@@ -19,3 +19,19 @@ test('billing uses full words', () => {
   assert.equal(STRINGS.zh['unit.tokens'], '个词元')
   assert.equal(STRINGS.zh['cat.customAgents'], '自定义智能体')
 })
+
+test('price controls are currency-aware and unabbreviated', () => {
+  assert.equal(STRINGS.en['ctl.inPrice'], 'In {sym}')
+  assert.equal(STRINGS.zh['ctl.outPrice'], '输出 {sym}')
+  assert.equal(STRINGS.en['unit.perToken'], '/token')
+  assert.equal(STRINGS.zh['unit.perToken'], '/词元')
+  assert.equal(STRINGS.zh['unit.per1m'], '/百万词元')
+  for (const k of ['ctl.currencyTip', 'fx.label', 'fx.asOf', 'fx.manual', 'fx.fallback', 'fx.refreshTip']) {
+    assert.ok(STRINGS.en[k] && STRINGS.zh[k], k)
+  }
+})
+
+test('a single request is singular', () => {
+  assert.equal(STRINGS.en['bill.reqOne'], 'request')
+  assert.equal(STRINGS.zh['bill.reqOne'], '次请求')
+})
