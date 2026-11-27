@@ -43,11 +43,11 @@ Today's date is 2026-11-27. Working directory: /home/dev/app`,
   systemTools: {
     definition: {
       en: "The built-in tools the app lets the model use — read a file, edit a file, run a command, search. Each tool is described to the model as a JSON schema: its name, what it does, and what inputs it takes.",
-      zh: '应用允许模型使用的内置工具——读取文件、编辑文件、运行命令、搜索等。每个工具都以 JSON 结构描述给模型：名称、用途以及需要的输入参数。',
+      zh: '应用允许模型使用的内置工具——读取文件、编辑文件、运行命令、搜索等。每个工具都以 JSON Schema（结构定义）的形式描述给模型：名称、用途以及需要的输入参数。',
     },
     why: {
       en: 'The model can only call a tool it has been told about, so every tool description sits in the window on every request — even tools it never uses.',
-      zh: '模型只能调用它被告知的工具，因此每个工具的描述在每次请求中都占用窗口——即使从未使用过。',
+      zh: '模型只能调用它被告知的工具，因此每个工具的描述在每次请求中都占用窗口——即使它们从未被调用。',
     },
     caption: {
       en: 'One built-in tool definition (the model sees one of these per tool):',
@@ -70,19 +70,19 @@ Today's date is 2026-11-27. Working directory: /home/dev/app`,
 
   mcpTools: {
     definition: {
-      en: 'Extra tools added by MCP (Model Context Protocol) servers you connect — GitHub, a browser, a database. Each server can bring dozens of tools, each with its own JSON schema.',
-      zh: '通过你连接的 MCP（模型上下文协议）服务器额外添加的工具——如 GitHub、浏览器、数据库。每个服务器可能带来几十个工具，每个都有自己的 JSON 结构描述。',
+      en: 'Extra tools added by MCP (Model Context Protocol) servers you connect — GitHub, a browser, a database. Each server can bring dozens of tools, each with its own JSON schema. In Claude Code they appear as mcp__<server>__<tool>.',
+      zh: '通过你连接的 MCP（模型上下文协议）服务器额外添加的工具——如 GitHub、浏览器、数据库。每个服务器可能带来几十个工具，每个都有自己的 JSON Schema（结构定义）。在 Claude Code 中它们显示为 mcp__<服务器>__<工具>。',
     },
     why: {
-      en: 'Connecting one server can quietly add thousands of tokens to every request. Only connect the servers you actually need.',
-      zh: '连接一个服务器就可能悄悄地给每次请求增加数千个词元。只连接你真正需要的服务器。',
+      en: 'Connecting one server can quietly add thousands of tokens to every request (some setups load tool schemas only when needed). Only connect the servers you actually need.',
+      zh: '连接一个服务器就可能悄悄地给每次请求增加数千个词元（有些配置只在需要时才加载工具结构定义）。只连接你真正需要的服务器。',
     },
     caption: {
       en: 'One tool from a GitHub MCP server (a server may have 30+ of these):',
       zh: 'GitHub MCP 服务器中的一个工具（一个服务器可能有 30 多个）：',
     },
     example: `{
-  "name": "github.create_issue",
+  "name": "mcp__github__create_issue",
   "description": "Create a new issue in a GitHub repository.",
   "input_schema": {
     "type": "object",
@@ -104,7 +104,7 @@ Today's date is 2026-11-27. Working directory: /home/dev/app`,
     },
     why: {
       en: 'Useful context the model would otherwise ask about — but every line costs tokens on every request, so keep it short and current.',
-      zh: '这些是模型原本需要询问的有用信息——但每一行都会在每次请求中消耗词元，所以要保持简短、及时更新。',
+      zh: '有了这些信息，模型就不必反复问你——但每一行都会在每次请求中消耗词元，所以要保持简短、及时更新。',
     },
     caption: {
       en: 'A short CLAUDE.md:',
@@ -120,7 +120,7 @@ Today's date is 2026-11-27. Working directory: /home/dev/app`,
 
   customAgents: {
     definition: {
-      en: 'Specialised helper agents (智能体) you define — a code reviewer, a researcher. The main model sees a short description of each so it knows when to hand work off.',
+      en: 'Specialized helper agents you define — a code reviewer, a researcher. The main model sees a short description of each so it knows when to hand work off.',
       zh: '你定义的专用辅助智能体——比如代码审查员、调研员。主模型会看到每个智能体的简短描述，以便知道何时把工作交给它。',
     },
     why: {
@@ -148,7 +148,7 @@ most severe first, each with file:line and a suggested fix.`,
     },
     why: {
       en: 'This "load on demand" design keeps skills cheap: a few dozen tokens each until you actually need one.',
-      zh: '这种"按需加载"的设计让技能很省：在真正需要之前，每个只占几十个词元。',
+      zh: '这种“按需加载”的设计让技能很省：在真正需要之前，每个只占几十个词元。',
     },
     caption: {
       en: 'What stays in the window for one skill — just this:',
@@ -164,8 +164,8 @@ most severe first, each with file:line and a suggested fix.`,
       zh: '当窗口快满时，自动压缩会用模型写的简短摘要替换最早的几轮对话。摘要保留要点，并为新消息腾出空间。',
     },
     why: {
-      en: 'Details that did not make it into the summary are gone for good — this is where "context rot" starts.',
-      zh: '没有写进摘要的细节就永久丢失了——"上下文腐烂"就是从这里开始的。',
+      en: 'Details that did not make it into the summary are gone for good. Losing detail like this is one cause of “context rot” — answer quality also drops as the window fills up.',
+      zh: '没有写进摘要的细节就永久丢失了。这种信息丢失是“上下文腐烂”的成因之一——窗口逐渐填满时，回答质量也会下降。',
     },
     caption: {
       en: 'A compacted summary standing in for many earlier turns:',

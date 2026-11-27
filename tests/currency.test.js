@@ -56,3 +56,13 @@ test('fetchUsdCny resolves with an ecb-sourced rate', async () => {
   assert.equal(fx.source, 'ecb')
   assert.equal(typeof fx.fetchedAt, 'number')
 })
+
+test('commitRate only accepts a positive, changed rate', async () => {
+  const { commitRate } = await import('../src/currency.js')
+  assert.equal(commitRate('7.1', 6.6602), 7.1)
+  assert.equal(commitRate(' 7.2 ', 6.6602), 7.2)
+  assert.equal(commitRate('6.6602', 6.6602), null)
+  assert.equal(commitRate('', 6.6602), null)
+  assert.equal(commitRate('0', 6.6602), null)
+  assert.equal(commitRate('abc', 6.6602), null)
+})

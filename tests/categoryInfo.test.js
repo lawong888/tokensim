@@ -47,3 +47,34 @@ test('card strings exist in both languages', () => {
     assert.ok(STRINGS.en[k] && STRINGS.zh[k], k)
   }
 })
+
+const PROSE = ['definition', 'why', 'caption']
+const CJK = /[一-鿿]/
+
+test('English prose has no Chinese characters', () => {
+  const offenders = []
+  for (const [key, info] of Object.entries(CATEGORY_INFO)) {
+    for (const f of PROSE) if (CJK.test(info[f].en)) offenders.push(`${key}.${f}`)
+  }
+  assert.deepEqual(offenders, [])
+})
+
+test('summary card treats lost detail as one cause of context rot, not its start', () => {
+  const why = CATEGORY_INFO.summary.why
+  assert.doesNotMatch(why.en, /starts/)
+  assert.match(why.en, /fills up/)
+  assert.match(why.zh, /填满/)
+})
+
+test('MCP example uses the tool name Claude Code shows in /context', () => {
+  assert.match(CATEGORY_INFO.mcpTools.example, /"mcp__github__create_issue"/)
+})
+
+test('Chinese prose uses Chinese quotation marks', () => {
+  const offenders = []
+  for (const [key, info] of Object.entries(CATEGORY_INFO)) {
+    for (const f of PROSE) if (info[f].zh.includes('"')) offenders.push(`${key}.${f}`)
+  }
+  for (const [k, v] of Object.entries(STRINGS.zh)) if (v.includes('"')) offenders.push(k)
+  assert.deepEqual(offenders, [])
+})

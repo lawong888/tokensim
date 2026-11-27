@@ -33,6 +33,16 @@ export async function fetchUsdCny(fetchImpl = fetch) {
   return { rate, date, source: 'ecb', fetchedAt: Date.now() }
 }
 
+// The rate box is edited as a draft string and committed on blur/Enter, so a
+// half-typed value never becomes the rate. Returns the new rate, or null to
+// keep the current one (empty, non-numeric, ≤ 0, or unchanged).
+export function commitRate(draft, current) {
+  const text = String(draft).trim()
+  const n = Number(text)
+  if (text === '' || !Number.isFinite(n) || n <= 0 || n === current) return null
+  return n
+}
+
 export function convertUsd(usd, currency, rate) {
   return currency === 'CNY' ? usd * rate : usd
 }

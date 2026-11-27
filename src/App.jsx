@@ -4,6 +4,7 @@ import { loadModels, saveModels, newModelId, cloneDefaults } from './models'
 import {
   CURRENCY_SYMBOL,
   FALLBACK_USD_CNY,
+  commitRate,
   fetchUsdCny,
   formatMoney,
   isFxStale,
@@ -291,8 +292,16 @@ function App() {
     setCurrency(next)
     saveCurrency(next) // only an explicit toggle is remembered
   }
+  // The rate box holds a draft; only a committed, changed, positive value
+  // becomes a manual rate (so typing doesn't stop the daily refresh).
+  const [rateDraft, setRateDraft] = useState(() => String(fx.rate))
+  useEffect(() => { setRateDraft(String(fx.rate)) }, [fx.rate])
+  const commitRateDraft = () => {
+    const r = commitRate(rateDraft, fx.rate)
+    if (r === null) setRateDraft(String(fx.rate))
+    else setManualRate(r)
+  }
   const setManualRate = (rate) => {
-    if (!(rate > 0)) return
     const next = { rate, date: null, source: 'manual', fetchedAt: Date.now() }
     setFx(next)
     saveFx(next)
@@ -494,8 +503,10 @@ function App() {
                   type="number"
                   step="0.0001"
                   min="0"
-                  value={fx.rate}
-                  onChange={(e) => setManualRate(Number(e.target.value))}
+                  value={rateDraft}
+                  onChange={(e) => setRateDraft(e.target.value)}
+                  onBlur={commitRateDraft}
+                  onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
                   className="price-input fx-input"
                   title={t('fx.rateTip')}
                 />
